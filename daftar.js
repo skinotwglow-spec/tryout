@@ -6,9 +6,9 @@ window.PAKET = [
   {id:"03", judul:"Try Out SKD 3", soal:110, menit:100, aktif:false}
 ];
 
-// Latihan per kategori. Soal diambil dari folder paket yang dipilih. Ubah menit sesuka Anda.
+// Latihan per kategori. Soal digabung dari folder di "sumber" lalu diambil acak sebanyak "soal". Ubah menit sesuka Anda.
 window.LATIHAN = [
-  {kat:"TWK", judul:"Latihan TWK", paket:"01", soal:30, menit:25},
-  {kat:"TIU", judul:"Latihan TIU", paket:"01", soal:35, menit:35},
-  {kat:"TKP", judul:"Latihan TKP", paket:"01", soal:45, menit:35}
+  {kat:"TWK", judul:"Latihan TWK", paket:"01", sumber:["paket/01","bank/twk"], soal:30, menit:25},
+  {kat:"TIU", judul:"Latihan TIU", paket:"01", sumber:["paket/01","bank/tiu"], soal:35, menit:35},
+  {kat:"TKP", judul:"Latihan TKP", paket:"01", sumber:["paket/01","bank/tkp"], soal:45, menit:35}
 ];

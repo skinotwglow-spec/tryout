@@ -71,7 +71,21 @@ dialog::backdrop{background:#0008}
 <script>
 const PAKET_ID = (new URLSearchParams(location.search).get("paket")||"01").replace(/[^a-z0-9-]/gi,"");
 const FOLDER = "paket/" + PAKET_ID + "/";
-document.write('<script src="' + FOLDER + 'soal.js"><\/script>');
+// Latihan mengambil dari semua folder di "sumber"; try out lengkap hanya dari folder paketnya
+const LAT_KAT = new URLSearchParams(location.search).get("kat");
+const CFG = (window.LATIHAN||[]).find(l=>l.kat===LAT_KAT && l.paket===PAKET_ID);
+const SUMBER = (CFG && CFG.sumber) || ["paket/" + PAKET_ID];
+const POOL = [];
+function ambil(f){
+  (window.BANK_SOAL||[]).forEach(q=>{
+    const gambar = q.gambar ? f+"/"+q.gambar : "";
+    // Identitas soal dari isinya, jadi soal kembar hanya masuk sekali
+    const uid = String([...JSON.stringify([q.soal,q.opsi,gambar])].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0));
+    if(!POOL.some(p=>p.uid===uid)) POOL.push({...q, uid, gambar});
+  });
+  window.BANK_SOAL = [];
+}
+SUMBER.forEach(f=>document.write('<script src="'+f+'/soal.js"><\/script><script>ambil("'+f+'")<\/script>'));
 </script>
 <script>
 "use strict";
@@ -82,7 +96,22 @@ const DURASI = 60 * (MODE ? ((window.LATIHAN||[]).find(l=>l.kat===MODE && l.pake
 const PG  = {TWK:65, TIU:80, TKP:166};         // passing grade formasi umum
 const NAMA = {TWK:"Tes Wawasan Kebangsaan", TIU:"Tes Intelegensia Umum", TKP:"Tes Karakteristik Pribadi"};
 const KAT = MODE ? [MODE] : ["TWK","TIU","TKP"], HURUF = ["A","B","C","D","E"];
-const SOAL = MODE ? (window.BANK_SOAL||[]).filter(q=>q.kat===MODE).map((q,i)=>({...q, no:i+1})) : window.BANK_SOAL || [];
+const BANK = MODE ? POOL.filter(q=>q.kat===MODE) : POOL;
+const JUMLAH = MODE ? Math.min((CFG && CFG.soal) || BANK.length, BANK.length) : BANK.length;
+const nomori = a => MODE ? a.map((q,i)=>({...q, no:i+1})) : a;
+let SOAL = nomori(BANK.slice(0, JUMLAH));
+function acak(){
+  const a=[...BANK];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  // Soal yang belum pernah keluar didahulukan; bila kurang, diisi yang paling lama tidak keluar
+  let riwayat=[];
+  try{ riwayat=JSON.parse(localStorage.getItem("pakai-"+ID))||[]; }catch(e){}
+  const urut=q=>riwayat.indexOf(q.uid);          // -1 = belum pernah
+  const pilih=a.sort((x,y)=>urut(x)-urut(y)).slice(0, JUMLAH);
+  const ids=pilih.map(q=>q.uid);
+  try{ localStorage.setItem("pakai-"+ID, JSON.stringify([...riwayat.filter(u=>!ids.includes(u)), ...ids])); }catch(e){}
+  return pilih.sort(()=>Math.random()-0.5);
+}
 const ID = PAKET_ID + (MODE ? "-" + MODE : "");
 const KEY = "tryout-" + ID;
 
@@ -96,7 +125,9 @@ const sisa = () => Math.max(0, Math.ceil((S.akhir - Date.now())/1000));
 const jam = d => [d/3600, d%3600/60, d%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
 
 function mulai(){
+  if(MODE) SOAL = nomori(acak());
   S = {akhir: Date.now()+DURASI*1000, awal: Date.now(), i:0, jawab:{}, ragu:{}, selesai:null};
+  if(MODE) S.ids = SOAL.map(q=>q.uid);
   simpan(); jalankan();
 }
 function jalankan(){
@@ -139,7 +170,7 @@ function hMulai(){
 function opsiHTML(q, cls){
   return HURUF.filter(h=>h in q.opsi).map(h=>`<button class="opsi ${cls(h)}" data-h="${h}"><b>${h}</b><span>${esc(q.opsi[h])}</span></button>`).join("");
 }
-const isiSoal = q => `<div class="soal">${esc(q.soal)}</div>${q.gambar?`<img class="q" src="${esc(FOLDER + q.gambar)}" alt="Gambar soal ${q.no}">`:""}`;
+const isiSoal = q => `<div class="soal">${esc(q.soal)}</div>${q.gambar?`<img class="q" src="${esc(q.gambar)}" alt="Gambar soal ${q.no}">`:""}`;
 
 function hUjian(){
   const q=SOAL[S.i], j=S.jawab[S.i];
@@ -239,6 +270,10 @@ function hHasil(){
 }
 
 S=muat();
+if(S && S.ids){
+  const pilihan = S.ids.map(id=>BANK.find(q=>q.uid===id));
+  if(pilihan.every(Boolean)) SOAL = nomori(pilihan); else S = null;
+}
 if(S && S.selesai){ view="hasil"; render(); }
 else if(S){ sisa()>0 ? jalankan() : selesai(); }
 else render();
