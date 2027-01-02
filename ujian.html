@@ -91,28 +91,35 @@ SUMBER.forEach(f=>document.write('<script src="'+f+'/soal.js"><\/script><script>
 "use strict";
 const LAT = new URLSearchParams(location.search).get("kat");
 const MODE = ["TWK","TIU","TKP"].includes(LAT) ? LAT : "";
+const KUSTOM = MODE==="TIU" && new URLSearchParams(location.search).has("kustom");
+let PILIHAN = {jumlah:{}, menit:1};
+try{ PILIHAN = JSON.parse(localStorage.getItem("kustom-pilihan")) || PILIHAN; }catch(e){}
+const perTipe = a => Object.entries(PILIHAN.jumlah).flatMap(([t,n])=>a.filter(q=>tipeDari(q)===t).slice(0,n));
 const MENIT = {TWK:25, TIU:35, TKP:35};   // cadangan bila daftar.js tidak terbaca
-const DURASI = 60 * (MODE ? ((window.LATIHAN||[]).find(l=>l.kat===MODE && l.paket===PAKET_ID)||{}).menit || MENIT[MODE] : 100);                       // detik
+const DURASI = 60 * (KUSTOM ? PILIHAN.menit : MODE ? ((window.LATIHAN||[]).find(l=>l.kat===MODE && l.paket===PAKET_ID)||{}).menit || MENIT[MODE] : 100);                       // detik
 const PG  = {TWK:65, TIU:80, TKP:166};         // passing grade formasi umum
 const NAMA = {TWK:"Tes Wawasan Kebangsaan", TIU:"Tes Intelegensia Umum", TKP:"Tes Karakteristik Pribadi"};
 const KAT = MODE ? [MODE] : ["TWK","TIU","TKP"], HURUF = ["A","B","C","D","E"];
 const BANK = MODE ? POOL.filter(q=>q.kat===MODE) : POOL;
-const JUMLAH = MODE ? Math.min((CFG && CFG.soal) || BANK.length, BANK.length) : BANK.length;
+const JUMLAH = KUSTOM ? perTipe(BANK).length : MODE ? Math.min((CFG && CFG.soal) || BANK.length, BANK.length) : BANK.length;
 const nomori = a => MODE ? a.map((q,i)=>({...q, no:i+1})) : a;
-let SOAL = nomori(BANK.slice(0, JUMLAH));
+let SOAL = nomori(KUSTOM ? perTipe(BANK) : BANK.slice(0, JUMLAH));
+// Target latihan kustom sebanding dengan passing grade asli (80 dari 175)
+if(KUSTOM) PG.TIU = 5*Math.ceil(JUMLAH*80/175);
 function acak(){
   const a=[...BANK];
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   // Soal yang belum pernah keluar didahulukan; bila kurang, diisi yang paling lama tidak keluar
   let riwayat=[];
-  try{ riwayat=JSON.parse(localStorage.getItem("pakai-"+ID))||[]; }catch(e){}
+  try{ riwayat=JSON.parse(localStorage.getItem("pakai-"+PAKET_ID+"-"+MODE))||[]; }catch(e){}
   const urut=q=>riwayat.indexOf(q.uid);          // -1 = belum pernah
-  const pilih=a.sort((x,y)=>urut(x)-urut(y)).slice(0, JUMLAH);
+  const urutan=a.sort((x,y)=>urut(x)-urut(y));
+  const pilih=KUSTOM ? perTipe(urutan) : urutan.slice(0, JUMLAH);
   const ids=pilih.map(q=>q.uid);
-  try{ localStorage.setItem("pakai-"+ID, JSON.stringify([...riwayat.filter(u=>!ids.includes(u)), ...ids])); }catch(e){}
+  try{ localStorage.setItem("pakai-"+PAKET_ID+"-"+MODE, JSON.stringify([...riwayat.filter(u=>!ids.includes(u)), ...ids])); }catch(e){}
   return pilih.sort(()=>Math.random()-0.5);
 }
-const ID = PAKET_ID + (MODE ? "-" + MODE : "");
+const ID = PAKET_ID + (MODE ? "-" + MODE : "") + (KUSTOM ? "-kustom" : "");
 const KEY = "tryout-" + ID;
 
 const $ = s => document.querySelector(s);
@@ -157,6 +164,7 @@ function render(){
 }
 
 function hMulai(){
+  if(!SOAL.length){ $("#app").innerHTML='<div class="card">Belum ada soal yang dipilih. Kembali ke daftar untuk memilih.</div>'; return; }
   const kosong=SOAL.filter(q=>q.soal.startsWith("[Soal nomor")).length;
   $("#app").innerHTML=`<div class="card" style="max-width:560px;margin:30px auto">
     <h2>${MODE ? "Latihan "+MODE : "Simulasi SKD CPNS"}</h2>

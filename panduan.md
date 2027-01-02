@@ -1,5 +1,3 @@
-Last Made: On Denny Mitex accound
-
 # Panduan Try Out SKD CPNS
 
 ## 1. Gambaran Umum
@@ -199,3 +197,19 @@ Kunci jawaban berada di `soal.js`, sehingga bisa dilihat oleh pengguna yang memb
 | Mode gelap hilang saat masuk ujian | Keterbatasan `ujian.html` saat ini: pilihan tema dari halaman daftar belum dibaca |
 
 Untuk mencari kesalahan, tekan `F12` di browser dan lihat tab **Console**. Pesan di sana menunjukkan nama file dan nomor baris yang bermasalah.
+
+## 11. Latihan TIU Kustom
+
+Di halaman daftar, isi jumlah soal per tipe, atur waktu bila perlu (kosong = 1 menit per soal), lalu tekan **Mulai baru**.
+
+Soal diambil dari folder pada `sumber` Latihan TIU. Tipe ditentukan oleh properti `tipe`:
+
+```js
+{ kat:"TIU", tipe:"aritmatika", soal:"12 x 15 = ...", opsi:{A:"150",B:"160",C:"170",D:"180",E:"190"}, kunci:"D" }
+```
+
+Nilai `tipe` yang dikenali: `aritmatika`, `deret`, `perbandingan`, `cerita`, `analogi`, `silogisme`, `analitis`, `figural`. Soal tanpa `tipe` masuk ke kelompok **Belum diberi tipe**. Daftar ini bisa diubah di `daftar.js` (`TIPE_TIU`).
+
+Target nilai pada latihan kustom dihitung sebanding dengan passing grade TIU (80 dari 175). Ini hanya patokan latihan.
+
+File baru yang perlu diunggah: `kustom.js`.

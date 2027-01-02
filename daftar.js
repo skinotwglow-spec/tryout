@@ -12,3 +12,12 @@ window.LATIHAN = [
   {kat:"TIU", judul:"Latihan TIU", paket:"01", sumber:["paket/01","bank/tiu"], soal:35, menit:35},
   {kat:"TKP", judul:"Latihan TKP", paket:"01", sumber:["paket/01","bank/tkp"], soal:45, menit:35}
 ];
+
+// Tipe soal TIU untuk latihan kustom. Beri properti tipe:"..." pada soal di soal.js.
+window.TIPE_TIU = {
+  aritmatika:"Numerik: Aritmatika", deret:"Numerik: Deret angka", perbandingan:"Numerik: Perbandingan",
+  cerita:"Numerik: Soal cerita", analogi:"Verbal: Analogi", silogisme:"Verbal: Silogisme",
+  analitis:"Verbal: Analitis", figural:"Figural"
+};
+// Soal tanpa tipe (atau salah ketik) masuk ke kelompok "lain"
+window.tipeDari = q => { const t=String(q.tipe||"").trim().toLowerCase(); return t in window.TIPE_TIU ? t : "lain"; };
