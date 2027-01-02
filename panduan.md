@@ -1,3 +1,5 @@
+Last Made: On Denny Mitex accound
+
 # Panduan Try Out SKD CPNS
 
 ## 1. Gambaran Umum
@@ -17,7 +19,8 @@ Ada dua mode:
 project/
 ├── index.html          ← daftar try out dan latihan
 ├── ujian.html          ← pengerjaan, penilaian, pembahasan
-├── daftar.js           ← konfigurasi paket dan latihan
+├── daftar.js           ← konfigurasi paket, latihan, dan tipe TIU
+├── kustom.js           ← kartu Latihan TIU Kustom
 ├── paket/
 │   ├── 01/
 │   │   ├── soal.js
@@ -73,6 +76,7 @@ window.BANK_SOAL = [
 | `kunci` | Ya, untuk TWK dan TIU | Satu huruf besar |
 | `bobot` | Ya, untuk TKP | Nilai 1 sampai 5 untuk tiap opsi |
 | `gambar` | Tidak | Jalur relatif terhadap folder `soal.js` |
+| `tipe` | Tidak | Khusus TIU, untuk latihan kustom (lihat bagian 11) |
 | `pembahasan` | Tidak | Tampil di tab Pembahasan |
 
 ### Aturan penulisan
@@ -92,21 +96,58 @@ Soal lama tidak perlu ditimpa.
 
 Buka `bank/tiu/soal.js`, lalu sisipkan soal baru sebelum `];`. Beri koma setelah soal sebelumnya.
 
-### Cara B: buat folder baru
+### Cara B: buat folder baru (contoh `bank/tiu02`)
 
-1. Buat `bank/tiu2/soal.js` (dan `bank/tiu2/img/` bila ada gambar).
-2. Isi dengan format yang sama.
-3. Daftarkan di `daftar.js`:
+**1. Siapkan folder dan file**
 
-```js
-{kat:"TIU", judul:"Latihan TIU", paket:"01", sumber:["paket/01","bank/tiu","bank/tiu2"], soal:35, menit:35},
+```
+bank/
+├── tiu/            ← tetap, tidak diubah
+└── tiu02/
+    ├── soal.js
+    └── img/        ← hanya jika ada soal bergambar
 ```
 
-Semua folder di `sumber` harus ada dan memiliki `soal.js`.
+**2. Isi `bank/tiu02/soal.js`**
+
+```js
+window.BANK_SOAL = [
+  { kat:"TIU", tipe:"aritmatika", soal:"25% dari 240 adalah...",
+    opsi:{A:"40",B:"50",C:"60",D:"70",E:"80"}, kunci:"C", pembahasan:"1/4 × 240 = 60" },
+  { kat:"TIU", tipe:"figural", soal:"Perhatikan gambar berikut.", gambar:"img/soal-001.png",
+    opsi:{A:"Gambar A",B:"Gambar B",C:"Gambar C",D:"Gambar D",E:"Gambar E"}, kunci:"A" }
+];
+```
+
+Jalur `gambar` dihitung dari folder `tiu02`, jadi cukup tulis `img/soal-001.png`. Properti `no` tidak wajib.
+
+**3. Daftarkan di `daftar.js`**
+
+Cari baris Latihan TIU, lalu tambahkan `"bank/tiu02"` pada `sumber`:
+
+```js
+{kat:"TIU", judul:"Latihan TIU", paket:"01", sumber:["paket/01","bank/tiu","bank/tiu02"], soal:35, menit:35},
+```
+
+Tanpa langkah ini, soal baru tidak akan terbaca. Latihan TIU dan Latihan TIU Kustom sama-sama memakai daftar `sumber` ini.
+
+**4. Unggah ke GitHub**
+
+1. Klik **Add file → Create new file**.
+2. Ketik nama `bank/tiu02/soal.js`. Folder akan dibuat otomatis.
+3. Tempel isi soal, lalu klik **Commit changes**.
+4. Untuk gambar, buat dulu satu file di dalam `bank/tiu02/img/`, atau seret folder `tiu02` dari komputer lewat **Upload files** saat berada di folder `bank`.
+5. Unggah juga `daftar.js` yang sudah diubah.
+
+**5. Periksa**
+
+Setelah GitHub Pages diperbarui, jumlah soal per tipe di kartu kustom akan bertambah. Jika tidak bertambah, periksa nama folder (`tiu02` berbeda dengan `tiu2`), koma antarsoal, dan baris `sumber`.
+
+Untuk tambahan berikutnya, ulangi dengan `tiu03`, dan seterusnya.
 
 ### Soal kembar
 
-Soal dengan teks, opsi (termasuk urutannya), dan jalur gambar yang sama hanya dihitung sekali. Soal bergambar yang disalin ke folder lain dianggap berbeda karena jalur gambarnya berbeda.
+Soal dengan teks, opsi (termasuk urutannya), dan jalur gambar yang sama hanya dihitung sekali. Jika hanya satu salinan yang punya `tipe`, tipe itu yang dipakai. Soal bergambar yang disalin ke folder lain dianggap berbeda karena jalur gambarnya berbeda.
 
 ## 5. Menambah Paket Try Out
 
@@ -213,3 +254,43 @@ Nilai `tipe` yang dikenali: `aritmatika`, `deret`, `perbandingan`, `cerita`, `an
 Target nilai pada latihan kustom dihitung sebanding dengan passing grade TIU (80 dari 175). Ini hanya patokan latihan.
 
 File baru yang perlu diunggah: `kustom.js`.
+
+## 12. Pembagian Tipe Soal TIU
+
+| Tipe | `paket/01` | Nomor | `bank/tiu` | Nomor | Total |
+|---|---|---|---|---|---|
+| `aritmatika` | 6 | 39–41, 49–51 | 3 | 38–40 | 9 |
+| `deret` | 4 | 45–48 | 3 | 41–43 | 7 |
+| `perbandingan` | 3 | 42–44 | 3 | 47–49 | 6 |
+| `cerita` | 1 | 54 | 4 | 46, 53–55 | 5 |
+| `analogi` | 0 | - | 6 | 31–35, 56 | 6 |
+| `silogisme` | 3 | 36–38 | 2 | 36–37 | 5 |
+| `analitis` | 7 | 31–35, 52–53 | 5 | 44–45, 50–52 | 12 |
+| `figural` | 11 | 55–65 | 8 | 57–62, 64–65 | 19 |
+| **Jumlah** | **35** | | **34** | | **69** |
+
+Nomor di tabel adalah nomor `no` pada file masing-masing.
+
+## 13. Catatan Perubahan
+
+1. Menambahkan kartu **Latihan TIU Kustom** (`kustom.js`, serta perubahan pada `index.html`, `ujian.html`, dan `daftar.js`).
+2. Memberi `tipe` pada 35 soal TIU di `paket/01` dan 34 soal di `bank/tiu`. Isi soal, kunci, dan pembahasan tidak diubah.
+3. Soal kembar kini memakai `tipe` dari salinan yang sudah diberi tipe.
+
+### Daftar unggah ke GitHub
+
+| File | Lokasi di repositori |
+|---|---|
+| `index.html`, `ujian.html`, `daftar.js`, `kustom.js` | Folder utama |
+| `soal.js` (110 soal) | `paket/01/` |
+| `soal.js` (34 soal TIU) | `bank/tiu/` |
+
+Kedua file soal bernama sama, jadi perhatikan folder tujuannya.
+
+### Perlu dicek ulang
+
+- `paket/01` nomor 45–47 dan 52–53: tipe diperkirakan dari pilihan jawaban karena gambarnya belum diperiksa.
+- `paket/01` nomor 42–44 (kecukupan data) dimasukkan ke `perbandingan`.
+- `bank/tiu` nomor 46: pilihan A dan D sama persis.
+- `bank/tiu` nomor 65: hanya ada pilihan A–C.
+- `bank/tiu` tidak memiliki nomor 63.
